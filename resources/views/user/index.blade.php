@@ -35,7 +35,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="border-t border-white/30 px-2">{{ $item->team->displayName }}</td>
+                            <td class="border-t border-white/30 px-2">{{ $item->team ? $item->team->displayName : '--' }}</td>
                             <td class="text-center border-t border-white/30"><span class="bg-blue-800 rounded-full text-sm font-bold px-3 py-1">{{ ucfirst($item->role->name) }}</span></td>
                             <x-table.options :item=$item category="employee" modal="editUser{{ $i }}"></x-table.options>
                         </x-table.body-row>
