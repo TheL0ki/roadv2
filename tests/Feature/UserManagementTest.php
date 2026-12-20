@@ -54,3 +54,36 @@ it('deletes a user from the table delete form', function () {
         ->assertSee('User deleted successfully')
         ->assertDontSee('No feedback message provided');
 });
+
+it('renders user management after a user is removed from their team', function () {
+    $admin = createAdministrator();
+    $user = User::factory()->create([
+        'role_id' => Role::query()->where('name', 'user')->value('id'),
+        'firstName' => 'Aurelia',
+        'lastName' => 'Schamberger',
+    ]);
+
+    $response = $this->actingAs($admin)->patch(route('employee.update', $user->id), [
+        'firstName' => $user->firstName,
+        'lastName' => $user->lastName,
+        'email' => $user->email,
+        'role_id' => $user->role_id,
+        'team_id' => '--',
+        'model' => $user->model,
+        'slackId' => $user->slackId,
+        'validFrom' => now()->toDateString(),
+        'validUntil' => null,
+    ]);
+
+    $response->assertRedirect('/userManagement');
+    $response->assertSessionHas('feedback', 'userUpdatedSuccess');
+
+    $user->refresh();
+    expect($user->team_id)->toBeNull();
+
+    $this->actingAs($admin)
+        ->get('/userManagement')
+        ->assertSuccessful()
+        ->assertSee('Aurelia Schamberger')
+        ->assertSee('px-2">--</td>', false);
+});

@@ -73,7 +73,7 @@
                     </div>
                     <div class="mt-2">
                         <x-form.select id="team_id" name="team_id" required>
-                            @if ($user != null)
+                            @if ($user != null && $user->team)
                                 <option value="{{ $user->team->id }}">{{ $user->team->displayName }}</option>
                             @endif
                             <option>--</option>
